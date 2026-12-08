@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мега-Вікторина для Сина 🏆</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: #1e293b;
+        }
+
+        .quiz-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 640px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            position: relative;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-header {
+            background: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+            color: white;
+            padding: 20px 24px;
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.95;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.25);
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: #ffe600;
+            height: 100%;
+            width: 5%;
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-body {
+            padding: 24px;
+        }
+
+        .image-wrapper {
+            width: 100%;
+            max-height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 18px;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.45;
+            margin-bottom: 8px;
+        }
+
+        .question-note {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #475569;
+            background: #f8fafc;
+            border-left: 4px solid #ff512f;
+            padding: 8px 12px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e293b;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #ff512f;
+            background: #fff5f5;
+            transform: translateX(4px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #14532d;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.25);
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #7f1d1d;
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .reaction-banner {
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-align: center;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .reaction-banner.like {
+            display: flex;
+            background: #dcfce7;
+            color: #15803d;
+            border: 2px solid #86efac;
+        }
+
+        .reaction-banner.dislike {
+            display: flex;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 2px solid #fca5a5;
+        }
+
+        .reaction-emoji {
+            font-size: 1.8rem;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(221, 36, 118, 0.35);
+        }
+
+        /* Екран результатів */
+        .result-screen {
+            display: none;
+            padding: 36px 24px;
+            text-align: center;
+        }
+
+        .result-trophy {
+            font-size: 4.5rem;
+            margin-bottom: 12px;
+            animation: bounce 1.2s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #dd2476;
+            margin: 14px 0;
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 28px;
+        }
+
+        .restart-btn {
+            padding: 15px 32px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #0f2027 0%, #2c5364 100%);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.04);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="quiz-header">
+        <h1>🔥 Сімейна Мега-Вікторина 🔥</h1>
+        <div class="progress-info">
+            <span id="question-counter">Питання 1 з 20</span>
+            <span id="score-counter">Бали: 0</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="quiz-body" id="quiz-body">
+        <div class="image-wrapper" id="image-wrapper">
+            <img id="question-image" src="" alt="Фото до питання">
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div class="question-note" id="question-note"></div>
+        <div class="options-list" id="options-list"></div>
+
+        <div class="reaction-banner" id="reaction-banner">
+            <span class="reaction-emoji" id="reaction-emoji"></span>
+            <span id="reaction-text"></span>
+        </div>
+
+        <button class="next-btn" id="next-btn">Наступне питання ➡️</button>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+        <div class="result-trophy" id="result-trophy">🏆</div>
+        <div class="result-title" id="result-title">Вікторину пройдено!</div>
+        <div class="result-score" id="result-score">20 / 20</div>
+        <div class="result-message" id="result-message"></div>
+        <button class="restart-btn" onclick="restartQuiz()">Пройти ще раз 🔄</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            question: "Де знаходиться ця таємнича «заброшка»?",
+            note: "Місце, де серед дерев і заростей ховаються справжні пригоди для дослідників!",
+            image: "photo1.jpg",
+            options: [
+                { text: "Ботанічний сад", correct: true },
+                { text: "Парк Партизанської слави", correct: false },
+                { text: "Голосіївський ліс", correct: false },
+                { text: "Закинутий замок у Карпатах", correct: false }
+            ]
+        },
+        {
+            question: "Яку пастку з фарбою Кевін приготував для грабіжників на сходах?",
+            note: "Класика кіноінженерії — працює безвідмовно і залишає яскраві враження!",
+            image: "photo2.jpg",
+            options: [
+                { text: "Банки з фарбою на мотузках", correct: true },
+                { text: "Відро фарби над вхідними дверима", correct: false },
+                { text: "Розлиту фарбу на сходинках", correct: false },
+                { text: "Водяний пістолет із гуашшю", correct: false }
+            ]
+        },
+        {
+            question: "У якому районі ми так круто святкували 8 березня на крижинах?",
+            note: "Справжня арктична експедиція посеред весни — пінгвіни б точно зацінили!",
+            image: "photo3.jpg",
+            options: [
+                { text: "Березняки", correct: true },
+                { text: "Оболонь", correct: false },
+                { text: "Позняки", correct: false },
+                { text: "Троєщина", correct: false }
+            ]
+        },
+        {
+            question: "Чим Кевін розігрів дверну ручку, щоб залишити грабіжнику фірмовий слід?",
+            note: "Після такого рукостискання навіть сніговий замет здається курортом!",
+            image: "photo4.jpg",
+            options: [
+                { text: "Автомобільним прикурювачем", correct: true },
+                { text: "Газовим пальником", correct: false },
+                { text: "Паяльною лампою", correct: false },
+                { text: "Окропом із чайника", correct: false }
+            ]
+        },
+        {
+            question: "Яка головна суперсила Кевіна, коли він залишається сам удома?",
+            note: "Месники нервово стоять осторонь, коли за справу береться восьмирічний стратег!",
+            image: "",
+            options: [
+                { text: "Будувати неймовірні пастки з підручних речей", correct: true },
+                { text: "Літати над будинком на пилососі", correct: false },
+                { text: "Керувати снігопадами силою думки", correct: false },
+                { text: "З'їдати 10 піц за одну хвилину", correct: false }
+            ]
+        },
+        {
+            question: "Де розташована ця локація з апельсинами?",
+            note: "Цитрусовий вайб посеред Києва — згадуємо відоме місце біля Арсенальної!",
+            image: "photo5.jpg",
+            options: [
+                { text: "Кінотеатр «Зоряний» (район Арсенальної)", correct: true },
+                { text: "ТЦ «Гулівер»", correct: false },
+                { text: "Контрактова площа", correct: false },
+                { text: "ВДНГ", correct: false }
+            ]
+        },
+        {
+            question: "Яку легендарну фразу хочеться крикнути в цей момент грабіжнику («Гаррі, донт мув!»), і що саме змусило Марва так застигнути?",
+            note: "Увага: дихати можна тільки після дозволу оператора та без різких рухів!",
+            image: "photo6.jpg",
+            options: [
+                { text: "«Гаррі, донт мув!» — бо на обличчі сидить великий павук", correct: true },
+                { text: "«Гаррі, донт мув!» — бо на підлозі розлито клей", correct: false },
+                { text: "«Гаррі, донт мув!» — бо позаду стоїть Кевін із повітряною рушницею", correct: false },
+                { text: "«Гаррі, донт мув!» — бо в дверях заклинило замок", correct: false }
+            ]
+        },
+        {
+            question: "Перед яким важливим днем ми відпочивали на Дніпрі?",
+            note: "Сонце, пісок, повний релакс — і десь зовсім поруч уже чути тривожний дзвін шкільного календаря!",
+            image: "photo7.jpg",
+            options: [
+                { text: "1 вересня", correct: true },
+                { text: "Днем народження", correct: false },
+                { text: "Новим роком", correct: false },
+                { text: "Останнім дзвоником", correct: false }
+            ]
+        },
+        {
+            question: "Який предмет залишив такий «дизайнерський» фірмовий відбиток на обличчі у Марва?",
+            note: "Жоден візажист у світі не повторить такий симетричний макіяж без спеціальної підготовки!",
+            image: "photo8.jpg",
+            options: [
+                { text: "Гаряча праска, що впала з білизняного жолоба", correct: true },
+                { text: "Розпечена сковорідка з кухні", correct: false },
+                { text: "Цеглина, кинута з даху", correct: false },
+                { text: "Кришка від каструлі з окропом", correct: false }
+            ]
+        },
+        {
+            question: "Яка назва столиці, через яку ми подорожуємо до аеропорту?",
+            note: "Звідси починаються наші повітряні пригоди — з валізами, ранньою кавою й квитками в руках!",
+            image: "photo9.jpg",
+            options: [
+                { text: "Кишинів", correct: true },
+                { text: "Бухарест", correct: false },
+                { text: "Варшава", correct: false },
+                { text: "Вільнюс", correct: false }
+            ]
+        },
+        {
+            question: "Як називається цей комедійний фільм про шалену сімейну поїздку, на кадрі якого герої розгублено стоять на узбіччі?",
+            note: "Коли маршрут пішов не за навігатором, а за сценарієм чистого абсурду!",
+            image: "photo10.jpg",
+            options: [
+                { text: "«Щоденник слабака»", correct: true },
+                { text: "«Канікули»", correct: false },
+                { text: "«Ми — Міллери»", correct: false },
+                { text: "«Джуманджі»", correct: false }
+            ]
+        },
+        {
+            question: "У якому місті ми завітали до цього музею, де ти так здивовано зустрівся з ведмедем?",
+            note: "Спойлер: клишоногий виявився напрочуд вихованим і не став вимагати в тебе перекус!",
+            image: "photo11.jpg",
+            options: [
+                { text: "Чернівці", correct: true },
+                { text: "Львів", correct: false },
+                { text: "Ужгород", correct: false },
+                { text: "Івано-Франківськ", correct: false }
+            ]
+        },
+        {
+            question: "Де зроблено це фото? В якому кафе?",
+            note: "Коли звичайний столик на підлозі — це занадто нудно, і хочеться зайняти командний пункт вище!",
+            image: "photo12.jpg",
+            options: [
+                { text: "Spicy Chang", correct: true },
+                { text: "Чорноморка", correct: false },
+                { text: "Пузата Хата", correct: false },
+                { text: "Lviv Croissants", correct: false }
+            ]
+        },
+        {
+            question: "Як звали нашу ящірку?",
+            note: "Маленький домашній дракон із серйозним поглядом і характером справжньої зірки!",
+            image: "photo13.jpg",
+            options: [
+                { text: "Халісі", correct: true },
+                { text: "Дейнеріс", correct: false },
+                { text: "Рекс", correct: false },
+                { text: "Зелений дракон", correct: false }
+            ]
+        },
+        {
+            question: "Де ти, синку, відпочивав зі спортивною групою? Як називався готель?",
+            note: "Тренування, режим і атмосфера справжніх зборів — згадуємо локацію!",
+            image: "photo14.jpg",
+            options: [
+                { text: "Барліг", correct: true },
+                { text: "Ведмежий двір", correct: false },
+                { text: "Лісова казка", correct: false },
+                { text: "Карпатські зорі", correct: false }
+            ]
+        },
+        {
+            question: "На цій вечірці твої тато і мама святкували річницю весілля — скільки років пройшло після весілля?",
+            note: "Підказка ховається прямо в кадрі серед святкових кульок — але уважність ще нікому не завадила!",
+            image: "photo15.jpg",
+            options: [
+                { text: "10", correct: true },
+                { text: "5", correct: false },
+                { text: "12", correct: false },
+                { text: "8", correct: false }
+            ]
+        },
+        {
+            question: "На цьому фото ми проводили час разом на морі — що з тобою трапилося ввечері?",
+            note: "Вдень — морозиво й сонце, а ввечері сюжет вирішив зробити крутий віраж!",
+            image: "photo16.jpg",
+            options: [
+                { text: "Температура 40", correct: true },
+                { text: "Впав", correct: false },
+                { text: "Отруївся", correct: false },
+                { text: "Боліла голова", correct: false }
+            ]
+        },
+        {
+            question: "Коли вже впровадять «режим шезлонга на парті» в школі? На цьому фото ти влаштував собі повний релакс на перерві — у якому ти тоді був класі?",
+            note: "Майстер-клас із правильного відпочинку між уроками!",
+            image: "photo17.jpg",
+            options: [
+                { text: "5", correct: true },
+                { text: "3", correct: false },
+                { text: "11-й, бо вже готуєшся до захисту дисертації лежачи", correct: false },
+                { text: "8", correct: false }
+            ]
+        },
+        {
+            question: "На що чекає пес біля тебе?",
+            note: "Погляд максимально зосереджений, вуха напоготові — здається, хтось пухнастий щойно промайнув десь поблизу!",
+            image: "photo18.jpg",
+            options: [
+                { text: "На білку", correct: true },
+                { text: "На смачну сосиску", correct: false },
+                { text: "На іншого собаку", correct: false },
+                { text: "На поштового голуба", correct: false }
+            ]
+        },
+        {
+            question: "За яке фруктове дерево ти тримаєшся?",
+            note: "Здається, ти вирішив особисто проінспектувати тропічний урожай і переконатися, що все тримається міцно!",
+            image: "photo19.jpg",
+            options: [
+                { text: "Банан", correct: true },
+                { text: "Манго", correct: false },
+                { text: "Інжир", correct: false },
+                { text: "Гранат", correct: false }
+            ]
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionCounterEl = document.getElementById("question-counter");
+    const scoreCounterEl = document.getElementById("score-counter");
+    const progressBarEl = document.getElementById("progress-bar");
+    const imageWrapperEl = document.getElementById("image-wrapper");
+    const questionImageEl = document.getElementById("question-image");
+    const questionTextEl = document.getElementById("question-text");
+    const questionNoteEl = document.getElementById("question-note");
+    const optionsListEl = document.getElementById("options-list");
+    const reactionBannerEl = document.getElementById("reaction-banner");
+    const reactionEmojiEl = document.getElementById("reaction-emoji");
+    const reactionTextEl = document.getElementById("reaction-text");
+    const nextBtnEl = document.getElementById("next-btn");
+    const quizBodyEl = document.getElementById("quiz-body");
+    const resultScreenEl = document.getElementById("result-screen");
+
+    function shuffleArray(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function loadQuestion() {
+        const current = questions[currentQuestionIndex];
+        questionCounterEl.textContent = `Питання ${currentQuestionIndex + 1} з ${questions.length}`;
+        scoreCounterEl.textContent = `Бали: ${score}`;
+        progressBarEl.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        if (current.image) {
+            imageWrapperEl.style.display = "flex";
+            questionImageEl.src = current.image;
+            questionImageEl.onerror = () => {
+                imageWrapperEl.style.display = "none";
+            };
+        } else {
+            imageWrapperEl.style.display = "none";
+        }
+
+        questionTextEl.textContent = current.question;
+        if (current.note) {
+            questionNoteEl.style.display = "block";
+            questionNoteEl.textContent = current.note;
+        } else {
+            questionNoteEl.style.display = "none";
+        }
+
+        optionsListEl.innerHTML = "";
+        reactionBannerEl.className = "reaction-banner";
+        nextBtnEl.style.display = "none";
+
+        const shuffledOptions = shuffleArray(current.options);
+        shuffledOptions.forEach(option => {
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerHTML = `<span>${option.text}</span><span class="status-icon"></span>`;
+            btn.onclick = () => selectAnswer(btn, option.correct);
+            optionsListEl.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedBtn, isCorrect) {
+        const allButtons = optionsListEl.querySelectorAll(".option-btn");
+        const current = questions[currentQuestionIndex];
+
+        allButtons.forEach(btn => {
+            btn.disabled = true;
+            const btnText = btn.querySelector("span").textContent;
+            const matchingOption = current.options.find(opt => opt.text === btnText);
+            if (matchingOption && matchingOption.correct) {
+                btn.classList.add("correct");
+                btn.querySelector(".status-icon").textContent = "👍";
+            }
+        });
+
+        if (isCorrect) {
+            score++;
+            scoreCounterEl.textContent = `Бали: ${score}`;
+            reactionBannerEl.className = "reaction-banner like";
+            reactionEmojiEl.textContent = "👍";
+            reactionTextEl.textContent = "Красунчик! Точно в ціль!";
+        } else {
+            selectedBtn.classList.add("wrong");
+            selectedBtn.querySelector(".status-icon").textContent = "👎";
+            reactionBannerEl.className = "reaction-banner dislike";
+            reactionEmojiEl.textContent = "👎";
+            reactionTextEl.textContent = "Ой, мимо! Але нічого, правильна відповідь підсвічена зеленим!";
+        }
+
+        nextBtnEl.textContent = currentQuestionIndex < questions.length - 1
+            ? "Наступне питання ➡️"
+            : "Подивитися результат 🏆";
+        nextBtnEl.style.display = "block";
+    }
+
+    nextBtnEl.onclick = () => {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        quizBodyEl.style.display = "none";
+        resultScreenEl.style.display = "block";
+        document.getElementById("result-score").textContent = `${score} з ${questions.length}`;
+
+        const titleEl = document.getElementById("result-title");
+        const messageEl = document.getElementById("result-message");
+        const trophyEl = document.getElementById("result-trophy");
+
+        if (score >= 18) {
+            trophyEl.textContent = "🏆🔥";
+            titleEl.textContent = "Абсолютний чемпіон сім'ї!";
+            messageEl.textContent = "Неймовірно! Ти пам'ятаєш кожну пригоду, кожен фільм і навіть дрібниці на фото. Заслужений респект!";
+        } else if (score >= 13) {
+            trophyEl.textContent = "🥈😎";
+            titleEl.textContent = "Дуже крутий результат!";
+            messageEl.textContent = "Ти чудово пам'ятаєш наші подорожі та пригоди! Кілька підступних питань не збили тебе з курсу.";
+        } else {
+            trophyEl.textContent = "🎮😄";
+            titleEl.textContent = "Весела розминка пройдена!";
+            messageEl.textContent = "Головне — класні спогади і посмішка! Спробуй пройти ще раз і побити свій рекорд!";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        resultScreenEl.style.display = "none";
+        quizBodyEl.style.display = "block";
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
